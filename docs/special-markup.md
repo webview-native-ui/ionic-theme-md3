@@ -26,6 +26,24 @@ same Android appearance without an additional effect or JavaScript helper.
 Explicit Ionic colors, disabled state, and `fill="clear"` / `fill="outline"` keep their
 normal meaning. The class does not force a different fill.
 
+## Connected button groups
+
+Add `.segment-group` to an `ion-segment` to present related choices as a Material 3
+connected button group. Ionic manages the value, keyboard navigation and disabled
+state. Pressing a button tightens its inner corners and starts an Ionic ripple at the touch point. On release,
+the selected button takes a pill shape. Button widths and the gaps between them
+stay fixed throughout the interaction, as in Android 17’s Transit volume settings.
+
+```html preview
+<ion-segment class="segment-group" value="week" aria-label="Calendar view">
+  <ion-segment-button value="day"><ion-label>Day</ion-label></ion-segment-button>
+  <ion-segment-button value="week"><ion-label>Week</ion-label></ion-segment-button>
+  <ion-segment-button value="month"><ion-label>Month</ion-label></ion-segment-button>
+</ion-segment>
+```
+
+[Material 3 button groups](https://m3.material.io/components/button-groups/overview)
+
 ## Toolbar button badges
 
 Place `ion-badge` directly inside an `ion-button` in an `ion-toolbar`. Both

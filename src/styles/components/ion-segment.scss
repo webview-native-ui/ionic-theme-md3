@@ -1,7 +1,81 @@
+@use '../utils/colors' as md3;
+
 ion-segment.md:not(.md3-disabled) {
   border-bottom: 1px solid
     var(
       --ion-item-border-color,
       var(--ion-border-color, var(--ion-color-step-150, var(--ion-background-color-step-150, rgba(0, 0, 0, 0.13))))
     );
+}
+
+ion-segment.md.segment-group:not(.md3-disabled) {
+  gap: 2px;
+  border-bottom: 0;
+
+  > ion-segment-button.md:not(.md3-disabled) {
+    --md3-segment-inner-corner: 8px;
+    --indicator-height: 0;
+    --background: transparent;
+    --background-checked: transparent;
+    --color: #{md3.color(on-secondary-container)};
+    --color-checked: #{md3.color(on-secondary)};
+    --md3-segment-selected-background: #{md3.color(secondary)};
+    --background-hover: currentColor;
+    --background-focused: currentColor;
+    --ripple-color: currentColor;
+    min-width: 48px;
+    min-height: 48px;
+    padding-block: 4px;
+    text-transform: none;
+    letter-spacing: 0.006em;
+
+    &.in-segment-color {
+      --md3-segment-selected-background: var(--ion-color-base);
+      --color-checked: var(--ion-color-contrast);
+    }
+    &:first-of-type {
+      --md3-segment-start-corner: 20px;
+    }
+    &:last-of-type {
+      --md3-segment-end-corner: 20px;
+    }
+    &.segment-button-checked {
+      --md3-segment-inner-corner: 20px;
+    }
+    &:active {
+      --md3-segment-inner-corner: 4px;
+    }
+    &::part(native) {
+      min-height: 40px;
+      border-start-start-radius: var(--md3-segment-start-corner, var(--md3-segment-inner-corner));
+      border-end-start-radius: var(--md3-segment-start-corner, var(--md3-segment-inner-corner));
+      border-start-end-radius: var(--md3-segment-end-corner, var(--md3-segment-inner-corner));
+      border-end-end-radius: var(--md3-segment-end-corner, var(--md3-segment-inner-corner));
+      background: #{md3.color(secondary-container)};
+      color: var(--color);
+    }
+    &.segment-button-checked::part(native) {
+      background: var(--md3-segment-selected-background);
+      color: var(--color-checked);
+    }
+    &.ion-focused::part(native) {
+      outline: 2px solid currentColor;
+      outline-offset: -3px;
+    }
+    > ion-label:not(.md3-disabled),
+    > ion-icon:not(.md3-disabled) {
+      margin-block: 0;
+    }
+    > ion-icon:not(.md3-disabled) {
+      font-size: 18px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &::part(native) {
+        transition:
+          border-radius var(--token-expressive-fast-effects),
+          background-color var(--token-expressive-fast-effects);
+      }
+    }
+  }
 }
