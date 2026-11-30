@@ -24,8 +24,7 @@ ion-segment.md.segment-group:not(.md3-disabled) {
     --background-focused: currentColor;
     --ripple-color: currentColor;
     min-width: 48px;
-    min-height: 48px;
-    padding-block: 4px;
+    min-height: 56px;
     text-transform: none;
     letter-spacing: 0.006em;
 
@@ -34,19 +33,19 @@ ion-segment.md.segment-group:not(.md3-disabled) {
       --color-checked: var(--ion-color-contrast);
     }
     &:first-of-type {
-      --md3-segment-start-corner: 20px;
+      --md3-segment-start-corner: 28px;
     }
     &:last-of-type {
-      --md3-segment-end-corner: 20px;
+      --md3-segment-end-corner: 28px;
     }
     &.segment-button-checked {
-      --md3-segment-inner-corner: 20px;
+      --md3-segment-inner-corner: 28px;
     }
     &:active {
       --md3-segment-inner-corner: 4px;
     }
     &::part(native) {
-      min-height: 40px;
+      min-height: inherit;
       border-start-start-radius: var(--md3-segment-start-corner, var(--md3-segment-inner-corner));
       border-end-start-radius: var(--md3-segment-start-corner, var(--md3-segment-inner-corner));
       border-start-end-radius: var(--md3-segment-end-corner, var(--md3-segment-inner-corner));
