@@ -136,14 +136,24 @@ for (const width of [320, 600]) {
         const start = element.querySelector('[slot="start"]')?.getBoundingClientRect().right ?? bar.left;
         const end = element.querySelector('[slot="end"]')?.getBoundingClientRect().left ?? bar.right;
         const labels = [...element.querySelectorAll('ion-label')];
+        const widest = labels.reduce((a, b) => (a.clientWidth >= b.clientWidth ? a : b));
+        const label = widest.getBoundingClientRect();
+        const button = widest.closest('ion-segment-button')!.getBoundingClientRect();
+        const available = element.shadowRoot!.querySelector('[part~="content"]')!.getBoundingClientRect().width;
+        const columnWidth = (available - (labels.length - 1) * 2) / labels.length;
         return {
           fits: segment.left >= start && segment.right <= end,
           width: segment.width,
           labelsFit: labels.every((label) => label.scrollWidth <= label.clientWidth),
+          expectedInset: Math.min(24, (columnWidth - label.width) / 2),
+          leftInset: label.left - button.left,
+          rightInset: button.right - label.right,
         };
       });
       expect(layout.fits).toBe(true);
       expect(layout.labelsFit).toBe(true);
+      expect(layout.leftInset).toBeCloseTo(layout.expectedInset, 0);
+      expect(layout.rightInset).toBeCloseTo(layout.expectedInset, 0);
       expect(layout.width).toBeLessThan(width);
       await page.mouse.move(0, 0);
       await expect(toolbar).toHaveScreenshot(`segment-toolbar-${name}-${width}.png`, { animations: 'disabled' });

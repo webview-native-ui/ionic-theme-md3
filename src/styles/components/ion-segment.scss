@@ -23,12 +23,24 @@ ion-segment.md.segment-group:not(.md3-disabled) {
       grid-auto-columns: minmax(min-content, 1fr);
       justify-content: safe center;
       overflow-x: auto;
+
+      // Give the label and icon their intrinsic width before dividing the remaining
+      // space between the two insets. The native ripple stays absolutely positioned.
+      > ion-segment-button.md:not(.md3-disabled)::part(native) {
+        display: grid;
+        padding-inline: 0;
+        grid-template-columns: minmax(0, var(--padding-start)) max-content minmax(0, var(--padding-end));
+
+        &::before {
+          content: '';
+        }
+      }
     }
 
     > ion-segment-button.md:not(.md3-disabled) {
       min-width: 64px;
-      --padding-start: 12px;
-      --padding-end: 12px;
+      --padding-start: 24px;
+      --padding-end: 24px;
     }
   }
 
