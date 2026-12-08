@@ -16,6 +16,7 @@ import {
   IonSegment,
   IonSegmentButton,
   IonText,
+  IonTitle,
   IonToolbar,
   ViewDidEnter,
   ViewDidLeave,
@@ -28,6 +29,7 @@ import {
   standalone: true,
   imports: [
     IonContent,
+    IonTitle,
     IonHeader,
     IonToolbar,
     FormsModule,

@@ -12,6 +12,26 @@ ion-segment.md.segment-group:not(.md3-disabled) {
   gap: 2px;
   border-bottom: 0;
 
+  &.in-toolbar {
+    // Ionic normally stretches the segment to the toolbar's minimum height.
+    min-height: 0;
+
+    &:not(.segment-scrollable, .segment-expand) {
+      width: fit-content;
+      max-width: 100%;
+      margin-inline: auto;
+      grid-auto-columns: minmax(min-content, 1fr);
+      justify-content: safe center;
+      overflow-x: auto;
+    }
+
+    > ion-segment-button.md:not(.md3-disabled) {
+      min-width: 64px;
+      --padding-start: 12px;
+      --padding-end: 12px;
+    }
+  }
+
   > ion-segment-button.md:not(.md3-disabled) {
     --md3-segment-inner-corner: 8px;
     --indicator-height: 0;

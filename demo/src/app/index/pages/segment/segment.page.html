@@ -1,26 +1,28 @@
-<ion-header [translucent]="true">
-  <ion-toolbar color="light">
-    <ion-back-button slot="start" defaultHref="/main/index"></ion-back-button>
-    <!--    <ion-title>segment</ion-title>-->
-    <ion-segment value="default">
-      <ion-segment-button value="default">
-        <ion-label>New</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="segment">
-        <ion-label>Replied</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-    <ion-back-button slot="end" defaultHref="/main/index" style="visibility: hidden"></ion-back-button>
-  </ion-toolbar>
+<ion-header>
   <ion-toolbar>
-    <ion-segment value="default" class="segment-expand">
-      <ion-segment-button value="default">
-        <ion-label>New</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="segment">
-        <ion-label>Replied</ion-label>
-      </ion-segment-button>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/main/index"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Inbox</ion-title>
+  </ion-toolbar>
+  <ion-toolbar class="inbox-filter-toolbar">
+    <ion-segment class="segment-group" value="all" aria-label="Filter messages">
+      <ion-segment-button value="all"><ion-label>All</ion-label></ion-segment-button>
+      <ion-segment-button value="new"><ion-label>New</ion-label></ion-segment-button>
+      <ion-segment-button value="replied"><ion-label>Replied</ion-label></ion-segment-button>
     </ion-segment>
+  </ion-toolbar>
+  <ion-toolbar aria-label="Reservation actions">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/main/index"></ion-back-button>
+    </ion-buttons>
+    <ion-segment class="segment-group" value="booking" aria-label="Reservation view">
+      <ion-segment-button value="booking"><ion-label>Book</ion-label></ion-segment-button>
+      <ion-segment-button value="notes"><ion-label>Notes</ion-label></ion-segment-button>
+    </ion-segment>
+    <ion-buttons slot="end">
+      <ion-button>Details</ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 

@@ -111,6 +111,46 @@ test.describe('Screenshot Tests - All Routes', () => {
   }
 });
 
+for (const width of [320, 600]) {
+  test(`connected segment toolbars at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.addInitScript(() => ((window as any).IONIC_E2E_TESTING = true));
+    await page.goto('/main/index/segment', { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    const demo = page.locator('app-segment');
+    for (const [name, toolbar] of [
+      ['no-actions', demo.locator('ion-header > ion-toolbar.inbox-filter-toolbar')],
+      ['with-actions', demo.locator('ion-toolbar[aria-label="Reservation actions"]')],
+    ] as const) {
+      const buttons = toolbar.locator('ion-segment-button');
+      await expect(buttons.first()).toHaveClass(/hydrated/);
+      // A taller toolbar must still paint the 56dp Android control.
+      await toolbar.evaluate((element) => (element as HTMLElement).style.setProperty('--min-height', '64px'));
+      await expect(buttons.first().locator('[part~="native"]')).toHaveCSS('height', '56px');
+      await buttons.last().click();
+      await expect(buttons.last()).toHaveClass(/segment-button-checked/);
+      await expect(buttons.last().locator('[part~="native"]')).toHaveCSS('border-top-left-radius', '28px');
+      const layout = await toolbar.evaluate((element) => {
+        const segment = element.querySelector('ion-segment')!.getBoundingClientRect();
+        const bar = element.getBoundingClientRect();
+        const start = element.querySelector('[slot="start"]')?.getBoundingClientRect().right ?? bar.left;
+        const end = element.querySelector('[slot="end"]')?.getBoundingClientRect().left ?? bar.right;
+        const labels = [...element.querySelectorAll('ion-label')];
+        return {
+          fits: segment.left >= start && segment.right <= end,
+          width: segment.width,
+          labelsFit: labels.every((label) => label.scrollWidth <= label.clientWidth),
+        };
+      });
+      expect(layout.fits).toBe(true);
+      expect(layout.labelsFit).toBe(true);
+      expect(layout.width).toBeLessThan(width);
+      await page.mouse.move(0, 0);
+      await expect(toolbar).toHaveScreenshot(`segment-toolbar-${name}-${width}.png`, { animations: 'disabled' });
+    }
+  });
+}
+
 test.describe('Screenshot Tests - Dark Mode', () => {
   for (const route of routes) {
     test(`should match dark mode screenshot for ${route.name}`, async ({ page }) => {
