@@ -34,6 +34,19 @@ state. Pressing a button tightens its inner corners and starts an Ionic ripple a
 the selected button takes a pill shape. Button widths and the gaps between them
 stay fixed throughout the interaction, as in Android 17’s Transit volume settings.
 
+The default button has a 40px background and a 48px touch target. Add
+`.segment-group-large` alongside `.segment-group` for a 56px button. Both sizes
+work in toolbars and page content.
+
+In page content, the group is centered and each button fits its label, with a
+minimum width of 88px. In a toolbar, the group fits between the start and end actions
+and gives the buttons equal widths when space permits. To keep a full-width
+group, use `class="segment-group segment-expand"`.
+
+If the choices exceed the available width, users can scroll the group horizontally.
+Set Ionic’s `scrollable="true"` on the `ion-segment` to use Ionic’s scrollable
+layout and bring the selected choice into view on initial render.
+
 ```html preview
 <ion-segment class="segment-group" value="week" aria-label="Calendar view">
   <ion-segment-button value="day"><ion-label>Day</ion-label></ion-segment-button>

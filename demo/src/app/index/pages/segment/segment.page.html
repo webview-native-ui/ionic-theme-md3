@@ -43,6 +43,17 @@
   </ion-list>
 
   <section class="section-example">
+    <h2>Connected button group</h2>
+    <ion-segment class="segment-group" value="booking" aria-label="Booking options">
+      <ion-segment-button value="booking"><ion-label>Book</ion-label></ion-segment-button>
+      <ion-segment-button value="notes"><ion-label>Notes</ion-label></ion-segment-button>
+    </ion-segment>
+    <h2>Large connected button group</h2>
+    <ion-segment class="segment-group segment-group-large" value="week" aria-label="Large calendar view">
+      <ion-segment-button value="day"><ion-label>Day</ion-label></ion-segment-button>
+      <ion-segment-button value="week"><ion-label>Week</ion-label></ion-segment-button>
+      <ion-segment-button value="month"><ion-label>Month</ion-label></ion-segment-button>
+    </ion-segment>
     <ion-toolbar color="primary">
       <ion-buttons slot="start">
         <ion-button><ion-icon name="images" slot="icon-only"></ion-icon></ion-button>
@@ -125,11 +136,5 @@
         </ion-segment-button>
       </ion-segment>
     </ion-toolbar>
-    <h2>Connected button group</h2>
-    <ion-segment class="segment-group" value="week" aria-label="Calendar view">
-      <ion-segment-button value="day"><ion-label>Day</ion-label></ion-segment-button>
-      <ion-segment-button value="week"><ion-label>Week</ion-label></ion-segment-button>
-      <ion-segment-button value="month"><ion-label>Month</ion-label></ion-segment-button>
-    </ion-segment>
   </section>
 </ion-content>
