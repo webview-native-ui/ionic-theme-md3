@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Locator } from '@playwright/test';
 import { actionSheetTypes, alertTypes, loadingTypes, modalTypes, selectTypes, toastTypes } from '../src/app/overlay-types';
 import type { Page } from 'playwright-core';
 import deviceScheme from './fixtures/android17-device-colors.json';
@@ -110,6 +110,122 @@ test.describe('Screenshot Tests - All Routes', () => {
     });
   }
 });
+
+async function openSegmentPage(page: Page, width: number) {
+  await page.setViewportSize({ width, height: 844 });
+  await page.goto('/main/index/segment', { waitUntil: 'networkidle' });
+  await page.evaluate(() => document.fonts.ready);
+}
+
+const horizontalBounds = (locator: Locator) =>
+  locator.evaluate((element) => {
+    const { left, right, width } = element.getBoundingClientRect();
+    return { left, right, width };
+  });
+
+for (const { size, paint, target, corner } of [
+  { size: 'default', paint: '40px', target: '48px', corner: '20px' },
+  { size: 'large', paint: '56px', target: '56px', corner: '28px' },
+]) {
+  for (const width of [320, 600]) {
+    test(`connected segment toolbars at ${width}px (${size})`, async ({ page }) => {
+      await page.addInitScript(() => ((window as any).IONIC_E2E_TESTING = true));
+      await openSegmentPage(page, width);
+
+      for (const [name, label] of [
+        ['no-actions', 'Filter messages'],
+        ['with-actions', 'Reservation view'],
+      ]) {
+        const group = page.getByRole('tablist', { name: label, exact: true });
+        const toolbar = page.locator('ion-toolbar').filter({ has: group });
+        await group.evaluate((element, large) => element.classList.toggle('segment-group-large', large), size === 'large');
+        // Keep the control at its own height even when the toolbar is taller.
+        await toolbar.evaluate((element) => element.style.setProperty('--min-height', '64px'));
+        const last = group.locator('ion-segment-button').last();
+        const native = last.locator('[part~="native"]');
+        await expect(last).toHaveCSS('height', target);
+        await expect(native).toHaveCSS('height', paint);
+        // On a default button this point lies inside the transparent touch target.
+        await last.click({ position: { x: 20, y: 2 } });
+        await expect(native).toHaveAttribute('aria-selected', 'true');
+        await expect(native).toHaveCSS('border-top-left-radius', corner);
+
+        const segment = await horizontalBounds(group);
+        const bar = await horizontalBounds(toolbar);
+        expect(segment.width).toBeLessThan(bar.width);
+        if (name === 'with-actions') {
+          expect(segment.left).toBeGreaterThanOrEqual((await horizontalBounds(toolbar.locator('[slot="start"]'))).right);
+          expect(segment.right).toBeLessThanOrEqual((await horizontalBounds(toolbar.locator('[slot="end"]'))).left);
+        }
+        // The last option has the longest label in both examples.
+        const text = last.locator('ion-label');
+        await expect(text).toBeVisible();
+        expect(await text.evaluate((label) => label.clientWidth >= label.scrollWidth)).toBe(true);
+        const button = await horizontalBounds(last);
+        const labelBounds = await horizontalBounds(text);
+        const inset = labelBounds.left - button.left;
+        expect(inset).toBeCloseTo(button.right - labelBounds.right, 0);
+        if (width === 600) expect(inset).toBeCloseTo(24, 0);
+        else if (name === 'with-actions') expect(inset).toBeLessThan(24);
+        await page.mouse.move(0, 0);
+        await expect(toolbar).toHaveScreenshot(`segment-toolbar-${name}-${width}${size === 'large' ? '-large' : ''}.png`, {
+          animations: 'disabled',
+        });
+      }
+    });
+  }
+}
+
+test('connected segment sizes in page content', async ({ page }) => {
+  await openSegmentPage(page, 390);
+  for (const [label, size, paint, target] of [
+    ['Booking options', 'default', '40px', '48px'],
+    ['Large calendar view', 'large', '56px', '56px'],
+  ]) {
+    const group = page.getByRole('tablist', { name: label, exact: true });
+    const button = group.locator('ion-segment-button').first();
+    await expect(button).toHaveCSS('height', target);
+    await expect(button.locator('[part~="native"]')).toHaveCSS('height', paint);
+    await group.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await button.click({ trial: true });
+    await page.mouse.move(0, 0);
+    await expect(group).toHaveScreenshot(`segment-content-${size}.png`, { animations: 'disabled' });
+  }
+});
+
+for (const width of [320, 411]) {
+  test(`connected segment content width at ${width}px`, async ({ page }) => {
+    await openSegmentPage(page, width);
+    const group = page.getByRole('tablist', { name: 'Booking options' });
+    const book = group.getByRole('tab', { name: 'Book' });
+    const notes = group.getByRole('tab', { name: 'Notes' });
+
+    // The Android wrap_content example measures 88 + 2 + 88 dp.
+    await expect(book).toHaveCSS('width', '88px');
+    await expect(notes).toHaveCSS('width', '88px');
+    await expect(group).toHaveCSS('width', '178px');
+    const section = await horizontalBounds(page.locator('section.section-example').filter({ has: group }));
+    const bounds = await horizontalBounds(group);
+    expect(bounds.left - section.left).toBeCloseTo(section.right - bounds.right, 0);
+
+    const notesButton = group.locator('ion-segment-button[value="notes"]');
+    const label = notesButton.locator('ion-label');
+    await label.evaluate((element) => (element.textContent = 'Reservation details'));
+    await expect(notesButton.getByRole('tab')).toHaveAccessibleName('Reservation details');
+    await expect(book).toHaveCSS('width', '88px');
+    const longer = await horizontalBounds(notesButton);
+    const text = await horizontalBounds(label);
+    expect(longer.width).toBeGreaterThan(88);
+    expect(text.left - longer.left).toBeCloseTo(longer.right - text.right, 0);
+    expect(await label.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    expect(await group.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+
+    await group.evaluate((element) => element.scrollIntoView({ block: 'center' }));
+    await notesButton.click({ trial: true });
+    await page.mouse.move(0, 0);
+    await expect(group).toHaveScreenshot(`segment-content-width-${width}.png`, { animations: 'disabled' });
+  });
+}
 
 test.describe('Screenshot Tests - Dark Mode', () => {
   for (const route of routes) {

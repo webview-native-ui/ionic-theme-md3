@@ -9,8 +9,58 @@ ion-segment.md:not(.md3-disabled) {
 }
 
 ion-segment.md.segment-group:not(.md3-disabled) {
+  --md3-segment-button-height: 40px;
+  --md3-segment-button-inset: 4px;
+  --md3-segment-round-corner: calc(var(--md3-segment-button-height) / 2);
   gap: 2px;
   border-bottom: 0;
+
+  &.segment-group-large {
+    --md3-segment-button-height: 56px;
+    --md3-segment-button-inset: 0px;
+  }
+
+  &:not(.segment-scrollable, .segment-expand) {
+    width: fit-content;
+    max-width: 100%;
+    margin-inline: auto;
+    grid-auto-columns: minmax(min-content, max-content);
+    justify-content: safe center;
+    overflow-x: auto;
+
+    > ion-segment-button.md:not(.md3-disabled) {
+      min-width: 88px;
+      --padding-start: 24px;
+      --padding-end: 24px;
+
+      // Keep the label's intrinsic width and shrink the insets when space is tight.
+      &::part(native) {
+        display: grid;
+        padding-inline: 0;
+        grid-template-columns: minmax(0, var(--padding-start)) max-content minmax(0, var(--padding-end));
+
+        // Fill the first grid cell so Ionic’s label/icon wrapper lands in the center.
+        &::before {
+          content: '';
+        }
+      }
+    }
+  }
+
+  &.in-toolbar {
+    // Ionic normally stretches the segment to the toolbar's minimum height.
+    min-height: 0;
+
+    &:not(.segment-scrollable, .segment-expand) {
+      grid-auto-columns: minmax(min-content, 1fr);
+    }
+
+    > ion-segment-button.md:not(.md3-disabled) {
+      min-width: 64px;
+      --padding-start: 24px;
+      --padding-end: 24px;
+    }
+  }
 
   > ion-segment-button.md:not(.md3-disabled) {
     --md3-segment-inner-corner: 8px;
@@ -24,8 +74,7 @@ ion-segment.md.segment-group:not(.md3-disabled) {
     --background-focused: currentColor;
     --ripple-color: currentColor;
     min-width: 48px;
-    min-height: 48px;
-    padding-block: 4px;
+    min-height: calc(var(--md3-segment-button-height) + 2 * var(--md3-segment-button-inset));
     text-transform: none;
     letter-spacing: 0.006em;
 
@@ -34,19 +83,20 @@ ion-segment.md.segment-group:not(.md3-disabled) {
       --color-checked: var(--ion-color-contrast);
     }
     &:first-of-type {
-      --md3-segment-start-corner: 20px;
+      --md3-segment-start-corner: var(--md3-segment-round-corner);
     }
     &:last-of-type {
-      --md3-segment-end-corner: 20px;
+      --md3-segment-end-corner: var(--md3-segment-round-corner);
     }
     &.segment-button-checked {
-      --md3-segment-inner-corner: 20px;
+      --md3-segment-inner-corner: var(--md3-segment-round-corner);
     }
     &:active {
       --md3-segment-inner-corner: 4px;
     }
     &::part(native) {
-      min-height: 40px;
+      min-height: var(--md3-segment-button-height);
+      margin-block: var(--md3-segment-button-inset);
       border-start-start-radius: var(--md3-segment-start-corner, var(--md3-segment-inner-corner));
       border-end-start-radius: var(--md3-segment-start-corner, var(--md3-segment-inner-corner));
       border-start-end-radius: var(--md3-segment-end-corner, var(--md3-segment-inner-corner));
